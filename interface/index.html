@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Calculatrice</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #0f172a;
+      font-family: Arial, sans-serif;
+    }
+    .calco {
+      background: #1f2937;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+      width: 260px;
+    }
+    .display {
+      background: #111827;
+      color: #fff;
+      font-size: 28px;
+      text-align: right;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    button {
+      padding: 15px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      background: #374151;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #4b5563;
+    }
+    .op {
+      background: #2563eb;
+    }
+    .op:hover {
+      background: #1d4ed8;
+    }
+  </style>
+</head>
+<body>
+  <div class="calco">
+    <div class="display">0</div>
+    <div class="buttons">
+      <button>7</button>
+      <button>8</button>
+      <button>9</button>
+      <button class="op">−</button>
+      <button>4</button>
+      <button>5</button>
+      <button>6</button>
+      <button class="op">×</button>
+      <button>1</button>
+      <button>2</button>
+      <button>3</button>
+      <button>=</button>
+       <button>0</button>
+      <button>C</button>
+    </div>
+  </div>
+ <script>
+let a = "";
+let b = "";
+let operateur = null;
+
+const display = document.querySelector(".display");
+
+document.querySelectorAll("button").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const value = btn.textContent;
+
+    if (!isNaN(value)) {
+      if (display.textContent === "0") {
+        display.textContent = "";
+      }
+      display.textContent += value;
+
+      if (operateur === null) {
+        a += value;
+      } else {
+        b += value;
+      }
+      return;
+    }
+
+    if (value === "C") {
+      a = "";
+      b = "";
+      operateur = null;
+      display.textContent = "0";
+      return;
+    }
+
+    if (value === "=") {
+      let url = "";
+
+      if (operateur === "-")
+        url = `/soustraction?a=${a}&b=${b}`;
+      else if (operateur === "×")
+        url = `/multiplication?a=${a}&b=${b}`;
+
+      if (url !== "") {
+        try {
+          const resp = await fetch(url);
+          const result = await resp.text();
+
+          display.textContent = result;
+          a = result;
+          b = "";
+          operateur = null;
+
+        } catch (err) {
+          display.textContent = "Erreur";
+          console.error(err);
+        }
+      }
+      return;
+    }
+
+    operateur = value;
+    display.textContent = "0";
+  });
+});
+</script>
+
+
+</body>
+</html>

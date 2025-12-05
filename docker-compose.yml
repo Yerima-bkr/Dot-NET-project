@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  soustraction:
+    build: ./Soustraction
+    container_name: soustraction_service
+
+  multiplication:
+    build: ./Multiplication
+    container_name: multiplication_seervice
+
+  interface:
+    image: nginx:alpine
+    container_name: accueil
+    volumes:
+      - ./interface:/usr/share/nginx/html
+    ports:
+      - "8080:80"
+    depends_on:
+      - soustraction
+      - multiplication
+
